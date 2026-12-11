@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>同类流量分析 · Tor 流量指纹</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>同类流量分析</span>
+    </div>
+    <nav class="workspace-nav" aria-label="评测页面">
+      <a class="workspace-link" href="/">扰动评估</a>
+      <a class="workspace-link active" href="/analysis">同类分析</a>
+      <a class="workspace-link" href="/open-world">开放世界</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="inline">
+        数据集
+        <select id="datasetSelect"></select>
+      </label>
+      <label class="inline">
+        模型
+        <select id="modelSelect"></select>
+      </label>
+      <span class="chip" id="pertChip">无扰动</span>
+      <button id="btnBack" class="ghost">← 返回评估台</button>
+    </div>
+  </header>
+
+  <main class="analysis-layout">
+    <!-- 左：设置 + 概览 -->
+    <aside class="panel" id="sidePanel">
+      <div class="panel-head">
+        <h2>分析设置</h2>
+        <span class="chip" id="classChip">—</span>
+      </div>
+      <div class="side-body">
+        <label class="field">
+          <span>每类样本数</span>
+          <select id="perClassSelect">
+            <option value="5" selected>5</option>
+            <option value="3">3</option>
+            <option value="8">8</option>
+            <option value="0">全部</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>扰动</span>
+          <select id="presetSelect"></select>
+        </label>
+        <label class="field">
+          <span>种子</span>
+          <input id="seedInput" type="number" value="42" min="0" step="1" />
+        </label>
+        <div class="hint" id="scopeHint">正在加载数据集…</div>
+        <div class="side-actions">
+          <button id="btnRun" class="primary">开始分析</button>
+          <button id="btnCancel" class="ghost danger" hidden>中止</button>
+        </div>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar"><i id="progressFill"></i></div>
+          <span id="progressText">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="panel-head">
+        <h2>一致性概览</h2>
+      </div>
+      <div class="kpis" id="kpis">
+        <div class="empty">尚未开始</div>
+      </div>
+    </aside>
+
+    <!-- 右：类别 × 样本 -->
+    <section class="panel" id="mainPanel">
+      <div class="panel-head">
+        <h2>类别 × 样本表现</h2>
+        <div class="head-right">
+          <select id="sortSelect">
+            <option value="label">按类别号</option>
+            <option value="flipDesc">翻转率 高→低</option>
+            <option value="flipAsc">翻转率 低→高</option>
+            <option value="divDesc">类内分歧 高→低</option>
+          </select>
+          <label class="inline"><input type="checkbox" id="onlyMixed" /> 只看分歧类</label>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i class="cell ok"></i>仍正确</span>
+        <span><i class="cell flip"></i>被扰动打错</span>
+        <span><i class="cell fixed"></i>扰动后改对</span>
+        <span><i class="cell bad"></i>一直错</span>
+        <span><i class="cell pending"></i>未运行</span>
+      </div>
+
+      <div class="class-list" id="classList">
+        <div class="empty">选择设置后点击「开始分析」</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/analysis.js"></script>
+</body>
+</html>

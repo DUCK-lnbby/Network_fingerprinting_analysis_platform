@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tor 流量指纹 · 鲁棒性评估台</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Tor 流量指纹 · 鲁棒性评估台</span>
+    </div>
+    <nav class="workspace-nav" aria-label="评测页面">
+      <a class="workspace-link active" href="/">扰动评估</a>
+      <a class="workspace-link" href="/analysis">同类分析</a>
+      <a class="workspace-link" href="/open-world">开放世界</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="mselect" id="modelPicker">
+        <button id="modelBtn" class="mselect-btn" title="选择要一起跑的模型（可多选）">
+          <span id="modelBtnText">模型</span>
+          <i class="caret"></i>
+        </button>
+        <div class="mselect-pop" id="modelPop" hidden>
+          <div class="mselect-head">
+            <span class="mselect-title">选择模型（可多选，首个为预览模型）</span>
+            <span class="mselect-acts">
+              <button id="btnModelsAll" class="ghost tiny">全选</button>
+              <button id="btnModelsNone" class="ghost tiny">清空</button>
+            </span>
+          </div>
+          <div class="mselect-list" id="modelList"></div>
+        </div>
+      </div>
+      <span class="chip" id="metaChip">加载中…</span>
+      <span class="chip" id="baselineChip">基线 --</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ① 样本选择 -->
+    <section class="panel" id="samplesPanel">
+      <div class="panel-head">
+        <h2>样本选择</h2>
+        <span class="badge" id="selCount">0 已选</span>
+      </div>
+      <div class="filters">
+        <label class="inline dsrow">
+          数据集
+          <select id="datasetSelect"></select>
+        </label>
+        <button id="btnClassAnalysis" class="ghost" title="按类别标签分析同类流量的表现">同类分析 →</button>
+      </div>
+      <div class="filters">
+        <select id="labelFilter"><option value="">全部类别</option></select>
+        <input id="indexSearch" type="text" inputmode="numeric" placeholder="索引 / 回车跳转" />
+      </div>
+      <div class="sample-list" id="sampleList"></div>
+      <div class="panel-foot">
+        <button id="btnSelectAll" class="ghost">全选筛选</button>
+        <button id="btnClear" class="ghost">清空</button>
+        <button id="btnSelectAllData" class="ghost">全量 1000</button>
+      </div>
+    </section>
+
+    <!-- ② 扰动配置 -->
+    <section class="panel" id="configPanel">
+      <div class="panel-head">
+        <h2>扰动配置</h2>
+        <div class="head-right">
+          <span class="chip" id="opsSummary">未启用</span>
+          <button id="btnReset" class="ghost tiny" title="把所有参数恢复到中性值（滑块回到灰点），数据回到原始状态">初始化</button>
+        </div>
+      </div>
+      <div class="ops" id="opsBox"></div>
+      <div class="runbar">
+        <label class="inline">
+          种子
+          <input id="seedInput" type="number" value="42" min="0" step="1" />
+        </label>
+        <label class="inline">
+          batch
+          <select id="batchSelect">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <button id="btnPreview" class="ghost">预览扰动</button>
+        <button id="btnTest" class="ghost">单条测试</button>
+        <button id="btnRun" class="primary">开始实验</button>
+      </div>
+
+      <div class="wave">
+        <div class="wave-head">
+          <span>样本 <b id="waveIdx">—</b> <span class="muted" id="waveMeta"></span></span>
+          <span class="legend">
+            <i class="lg lg-orig"></i>原始
+            <i class="lg lg-pert"></i>扰动后
+          </span>
+        </div>
+        <canvas id="waveCanvas"></canvas>
+        <div class="wave-foot" id="waveFoot">选择一个样本后点击「预览扰动」</div>
+      </div>
+    </section>
+
+    <!-- ③ 结果 -->
+    <section class="panel" id="resultPanel">
+      <div class="panel-head">
+        <h2>结果</h2>
+        <div class="head-right">
+          <label class="inline"><input type="checkbox" id="onlyFlips" /> 仅看翻转</label>
+          <button id="btnCancel" class="ghost danger" hidden>中止</button>
+        </div>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="progress-bar"><i id="progressFill"></i></div>
+        <span id="progressText">0 / 0</span>
+      </div>
+
+      <div class="compare" id="compareBox" hidden></div>
+
+      <div class="models" id="modelResults">
+        <div class="empty" id="resultEmpty">尚未运行实验</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

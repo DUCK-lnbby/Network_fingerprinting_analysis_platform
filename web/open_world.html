@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开放世界评测 · Tor 流量指纹</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="open-world-body">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot ow-dot"></span>
+      <span>Tor 流量指纹 · 鲁棒性评估台</span>
+    </div>
+    <nav class="workspace-nav" aria-label="评测页面">
+      <a class="workspace-link" href="/">扰动评估</a>
+      <a class="workspace-link" href="/analysis">同类分析</a>
+      <a class="workspace-link active" href="/open-world">开放世界</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="chip ow-coming-chip">评测逻辑待接入</span>
+    </div>
+  </header>
+
+  <main class="ow-page">
+    <section class="ow-hero">
+      <div>
+        <div class="ow-eyebrow"><span class="ow-eyebrow-line"></span> OPEN-WORLD EVALUATION</div>
+        <h1>开放世界评测</h1>
+        <p>配置已知类别与未知类别数据集，对比多个模型在所选扰动算子下的表现。</p>
+      </div>
+      <div class="ow-hero-note">
+        <span class="ow-note-icon">i</span>
+        <span>当前版本提供评测配置与方案预览；开放集判定、任务运行和指标统计将在后续接入。</span>
+      </div>
+    </section>
+
+    <div class="ow-steps" aria-label="评测配置步骤">
+      <div class="ow-step active"><span>01</span><div><b>数据集</b><small>已知类 + 未知类</small></div></div>
+      <i></i>
+      <div class="ow-step"><span>02</span><div><b>模型与算子</b><small>多模型统一配置</small></div></div>
+      <i></i>
+      <div class="ow-step"><span>03</span><div><b>评测方案</b><small>运行逻辑待接入</small></div></div>
+    </div>
+
+    <div class="ow-main-grid">
+      <div class="ow-config-stack">
+        <section class="panel ow-block">
+          <div class="ow-block-head">
+            <div class="ow-heading-group">
+              <span class="ow-section-index">01</span>
+              <div><h2>选择评测数据集</h2><p>分别指定模型训练标签范围内与范围外的数据。</p></div>
+            </div>
+            <span class="ow-section-tag">DATASETS</span>
+          </div>
+          <div class="ow-dataset-pair">
+            <article class="ow-dataset-card known">
+              <div class="ow-dataset-title"><span class="ow-dataset-icon">K</span><div><b>闭世界 · 已知类</b><small>训练标签范围内的数据</small></div></div>
+              <label class="ow-field"><span>数据集</span><select id="knownDataset"></select></label>
+              <div class="ow-dataset-meta" id="knownMeta"><span class="ow-meta-loading">加载数据集信息…</span></div>
+            </article>
+            <article class="ow-dataset-card unknown">
+              <div class="ow-dataset-title"><span class="ow-dataset-icon">U</span><div><b>开放世界 · 未知类</b><small>训练标签范围外的数据</small></div></div>
+              <label class="ow-field"><span>数据集</span><select id="unknownDataset"></select></label>
+              <div class="ow-dataset-meta" id="unknownMeta"><span class="ow-meta-loading">加载数据集信息…</span></div>
+            </article>
+          </div>
+          <div class="ow-inline-hint"><span>!</span> 数据集身份由你在此处指定；类别范围校验与未知类判定逻辑尚未接入。</div>
+        </section>
+
+        <section class="panel ow-block">
+          <div class="ow-block-head">
+            <div class="ow-heading-group">
+              <span class="ow-section-index">02</span>
+              <div><h2>选择对比模型</h2><p>一次选择多个模型，后续可在同一评测中横向比较。</p></div>
+            </div>
+            <div class="ow-head-actions">
+              <span class="badge" id="modelCount">0 个已选</span>
+              <button class="ghost tiny" id="selectAllModels" type="button">全选</button>
+              <button class="ghost tiny" id="clearModels" type="button">清空</button>
+            </div>
+          </div>
+          <div class="ow-model-grid" id="modelOptions"><div class="ow-loading">正在读取模型…</div></div>
+        </section>
+
+        <section class="panel ow-block">
+          <div class="ow-block-head">
+            <div class="ow-heading-group">
+              <span class="ow-section-index">03</span>
+              <div><h2>配置扰动算子</h2><p>所选算子与参数将应用于每个已选择模型。</p></div>
+            </div>
+            <span class="ow-section-tag">OPERATORS</span>
+          </div>
+          <div class="ow-operator-grid" id="operatorOptions"><div class="ow-loading">正在读取算子…</div></div>
+          <div class="ow-seed-row">
+            <label class="ow-field ow-seed-field"><span>随机种子</span><input id="seedInput" type="number" value="42" min="0" step="1" /></label>
+            <span>相同种子用于保证扰动配置可复现。</span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="ow-side-stack">
+        <section class="panel ow-summary-panel">
+          <div class="ow-block-head">
+            <div class="ow-heading-group">
+              <span class="ow-summary-mark">↗</span>
+              <div><h2>评测配置摘要</h2><p>确认数据集、模型和算子范围</p></div>
+            </div>
+          </div>
+          <div class="ow-summary-content">
+            <div class="ow-summary-pair">
+              <div><span class="ow-summary-label">闭世界数据集</span><b id="summaryKnown">—</b></div>
+              <div class="ow-pair-arrow">→</div>
+              <div><span class="ow-summary-label">开放世界数据集</span><b id="summaryUnknown">—</b></div>
+            </div>
+            <div class="ow-summary-line"><span>已选模型</span><b id="summaryModels">0</b></div>
+            <div class="ow-summary-line"><span>已选算子</span><b id="summaryOps">0</b></div>
+            <div class="ow-chip-list" id="summaryChips"><span class="ow-empty-chip">尚未选择</span></div>
+            <button class="primary ow-prepare-btn" id="preparePlan" type="button">生成评测方案 <span>→</span></button>
+            <p class="ow-button-note">此操作只生成配置预览，不会启动推理任务。</p>
+          </div>
+        </section>
+
+        <section class="panel ow-results-panel">
+          <div class="ow-block-head">
+            <div class="ow-heading-group">
+              <span class="ow-section-index result-index">04</span>
+              <div><h2>模型评测矩阵</h2><p>评测执行与结果指标待接入</p></div>
+            </div>
+            <span class="ow-pending-badge">待运行</span>
+          </div>
+          <div id="planStatus" class="ow-plan-status">
+            <div class="ow-placeholder-icon">◎</div>
+            <b>配置好评测范围后生成方案</b>
+            <span>模型结果将在这里按闭世界 / 开放世界分组展示。</span>
+          </div>
+          <div class="ow-plan-table-wrap" id="planTableWrap" hidden>
+            <table class="ow-plan-table">
+              <thead><tr><th>模型</th><th>闭世界</th><th>开放世界</th><th>算子配置</th><th>状态</th></tr></thead>
+              <tbody id="planTable"></tbody>
+            </table>
+            <div class="ow-result-foot"><span class="ow-status-dot"></span>方案已生成 · 等待评测逻辑接入</div>
+          </div>
+        </section>
+
+        <div class="ow-next-note">
+          <span class="ow-next-icon">✳</span>
+          <div><b>后续可扩展</b><p>开放集拒识策略、阈值校准、已知 / 未知二分类指标，以及不同模型的算子结果对比。</p></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="/static/js/open_world.js"></script>
+</body>
+</html>
