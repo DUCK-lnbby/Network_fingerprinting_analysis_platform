@@ -44,6 +44,20 @@ python -m venv .venv
 .\run.ps1                 # 需先放开执行策略：Set-ExecutionPolicy -Scope Process Bypass
 ```
 
+Linux / macOS：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+
+./run.sh                  # http://127.0.0.1:8777
+./run.sh 8777 0.0.0.0     # 允许局域网访问
+```
+
+> 本仓库只包含代码：`dataset/`（npz 数据）与 `models/`（onnx 权重）被 `.gitignore` 排除，
+> clone 后需自行放回这两个目录才能跑通。缺少模型时服务仍可启动，只是模型下拉框为空。
+> Linux 上若 onnxruntime 报 `libgomp.so.1` 缺失，安装 `sudo apt install libgomp1`。
+
 ## 接入新模型
 
 把 `model.onnx`（以及可选的 `model.json` 清单）放进 `models/<名称>/`，重启服务即可在顶部下拉框里选到它：
